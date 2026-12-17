@@ -63,17 +63,30 @@ td.bad{background:var(--warnbg);color:var(--warn)}
 .order select{flex:1;min-width:0;padding:6px 4px}
 .order span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 summary{cursor:pointer;font-weight:700;margin-top:10px}
+summary.h{font-size:17px;margin:0}
+#names[open]>summary.h{margin-bottom:4px}
+.split{display:flex;gap:6px;align-items:stretch}
+.split .field{flex:1;min-width:0;margin:0;aspect-ratio:2/3;align-self:flex-start}
+.split .pos{width:29%}
+.split .pos small{font-size:max(9px,2.8cqw)}
+.split .pos strong{font-size:max(11px,3.6cqw);white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.lineup{width:27%;max-width:150px;flex:none;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;border:1px solid #999;border-radius:6px;overflow:hidden}
+.lineup li{flex:1;display:flex;align-items:center;gap:4px;padding:2px 4px;border-top:1px solid #ccc;font-size:13px;line-height:1.25;min-width:0}
+.lineup li:first-child{border-top:0;flex:none;justify-content:center;background:#14241a;color:#fff;font-weight:700;padding-block:4px}
+.lineup b{width:17px;flex:none;text-align:right}
+.lineup span{min-width:0;overflow-wrap:anywhere;font-weight:700}
 </style>
 <main>
   <header><h1>ソフトボール打順・守備表</h1><p>守備9人。打順は全員で回します。入力内容はこの端末に保存されます。</p></header>
   <section>
-    <h2>1. 名前を入れる</h2>
+    <details id="names" open><summary class="h">1. 名前を入れる</summary>
     <p>12人まで。名前だけ入れれば使えます。</p>
     <div id="members"></div>
     <div class="row"><button id="add">＋ メンバーを追加</button></div>
     <details><summary>守れる場所・打撃の設定（任意）</summary>
       <p>自動で決めるときに使います。場所は何も選ばなければ「どこでもOK」です。</p>
       <div id="skills"></div>
+    </details>
     </details>
   </section>
   <section>
@@ -159,7 +172,7 @@ let cur=0;
 /* 図の中の位置（%）。並びは P と同じ */
 const XY=[[50,64],[50,89],[82,61],[67,44],[18,61],[33,44],[17,26],[50,13],[83,26]];
 const FULL=['ピッチャー','キャッチャー','ファースト','セカンド','サード','ショート','レフト','センター','ライト'];
-const SVG=`<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#4f8a43" d="M50 96L2 48C2 18 24 3 50 3S98 18 98 48Z"/><path fill="#a9744a" d="M50 96L19 65C19 45 33 34 50 34S81 45 81 65Z"/><path fill="#4f8a43" d="M50 86L29 65L50 44L71 65Z"/><circle cx="50" cy="66" r="6" fill="#a9744a"/><circle cx="50" cy="88" r="9" fill="#a9744a"/><path stroke="#fff" stroke-width=".8" fill="none" d="M2 48L50 96L98 48"/><g fill="#fff"><path d="M50 41.5l2.5 2.5-2.5 2.5-2.5-2.5zM29 62.5l2.5 2.5-2.5 2.5-2.5-2.5zM71 62.5l2.5 2.5-2.5 2.5-2.5-2.5z"/></g></svg>`;
+const SVG=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#4f8a43" d="M50 96L2 48C2 18 24 3 50 3S98 18 98 48Z"/><path fill="#a9744a" d="M50 96L19 65C19 45 33 34 50 34S81 45 81 65Z"/><path fill="#4f8a43" d="M50 86L29 65L50 44L71 65Z"/><circle cx="50" cy="66" r="6" fill="#a9744a"/><circle cx="50" cy="88" r="9" fill="#a9744a"/><path stroke="#fff" stroke-width=".8" fill="none" d="M2 48L50 96L98 48"/><g fill="#fff"><path d="M50 41.5l2.5 2.5-2.5 2.5-2.5-2.5zM29 62.5l2.5 2.5-2.5 2.5-2.5-2.5zM71 62.5l2.5 2.5-2.5 2.5-2.5-2.5z"/></g></svg>`;
 function field(edit){
   const inn=S.plan[cur],list=ordered();
   return '<div class="field">'+SVG+P.map((n,j)=>{
@@ -270,7 +283,7 @@ let mode='field';
 function drawShot(){
   $('shotTitle').textContent=S.title+(mode==='field'?`　${cur+1}回`:'');
   $('shotGrid').innerHTML=mode==='field'
-    ?field(false)+'<p>'+esc(benchText())+'</p><div class="order">'+ordered().map((p,r)=>`<div><b>${r+1}</b><span>${esc(label(p))}</span></div>`).join('')+'</div>'
+    ?'<div class="split">'+field(false)+'<ol class="lineup"><li>打順</li>'+ordered().map((p,r)=>`<li><b>${r+1}</b><span>${esc(label(p))}</span></li>`).join('')+'</ol></div><p>'+esc(benchText())+'</p>'
     :table(false);
   $('shotTabs').innerHTML=mode==='field'?tabs():'';
 }

@@ -1,4 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style>
 <title>ソフトボール打順・守備表</title>
 <meta name="claude:search" content="ソフトボール大会用の打順と守備位置を決めるツール。名前と守れる場所を入力すると、全員が守備につくイニング別の守備表を自動で作り、手直ししてスクショ用の表にできる。">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -76,6 +81,8 @@ summary.h{font-size:17px;margin:0}
 .lineup b{width:17px;flex:none;text-align:right}
 .lineup span{min-width:0;overflow-wrap:anywhere;font-weight:700}
 </style>
+</head>
+<body>
 <main>
   <header><h1>ソフトボール打順・守備表</h1><p>守備9人。打順は全員で回します。入力内容はこの端末に保存されます。</p></header>
   <section>
@@ -103,7 +110,7 @@ summary.h{font-size:17px;margin:0}
     <div class="tabs" id="tabs"></div>
     <div id="field"></div>
     <p id="bench" style="margin-top:8px"></p>
-    <p>図の中の名前を押すと選び直せます。他の場所にいる人を選ぶと入れ替わります。数字は打順です。</p>
+    <p>図の中の名前を押すと選び直せます。他の場所にいる人を選ぶと入れ替わります。数字は守備番号です。</p>
     <div id="checks" aria-live="polite"></div>
     <details><summary>全イニングを表で見る・直す</summary><div class="scroll" id="grid"></div></details>
     <div class="row"><label for="title">見出し</label><input id="title" style="flex:1;min-width:0;padding:6px 8px"></div>
@@ -177,12 +184,12 @@ function field(edit){
   const inn=S.plan[cur],list=ordered();
   return '<div class="field">'+SVG+P.map((n,j)=>{
     const at=list.findIndex(p=>inn[p.id]===j);
-    const body=edit?`<select id="f${j}" data-j="${j}" aria-label="${FULL[j]}"><option value="">選ぶ</option>${list.map((p,r)=>`<option value="${p.id}"${r===at?' selected':''}>${r+1} ${esc(label(p))}</option>`).join('')}</select>`
-      :`<strong>${at<0?'－':at+1+' '+esc(label(list[at]))}</strong>`;
-    return `<div class="pos${at<0?' empty':''}" style="left:${XY[j][0]}%;top:${XY[j][1]}%"><small>${FULL[j]}</small>${body}</div>`;
+    const body=edit?`<select id="f${j}" data-j="${j}" aria-label="${FULL[j]}"><option value="">選ぶ</option>${list.map((p,r)=>`<option value="${p.id}"${r===at?' selected':''}>${esc(label(p))}</option>`).join('')}</select>`
+      :`<strong>${at<0?'－':esc(label(list[at]))}</strong>`;
+    return `<div class="pos${at<0?' empty':''}" style="left:${XY[j][0]}%;top:${XY[j][1]}%"><small>${j+1} ${FULL[j]}</small>${body}</div>`;
   }).join('')+'</div>';
 }
-const benchText=()=>'控え：'+(ordered().map((p,r)=>S.plan[cur][p.id]===undefined?r+1+' '+label(p):null).filter(Boolean).join('、')||'なし');
+const benchText=()=>'控え：'+(ordered().map((p,r)=>S.plan[cur][p.id]===undefined?label(p):null).filter(Boolean).join('、')||'なし');
 const tabs=()=>S.plan.map((_,i)=>`<button data-t="${i}" aria-pressed="${i===cur}">${i+1}回</button>`).join('');
 function drawOrder(){
   $('order').innerHTML=S.order.map((id,r)=>`<label><b>${r+1}</b><select id="o${r}" data-r="${r}" aria-label="${r+1}番">${S.players.map(p=>`<option value="${p.id}"${p.id===id?' selected':''}>${esc(label(p))}</option>`).join('')}</select></label>`).join('');
@@ -296,5 +303,5 @@ $('close').onclick=()=>{$('shot').hidden=true;document.querySelector('main').ine
 if(S.plan.length!==S.inn)build();
 drawMembers();drawGrid();
 </script>
-
-</body></html>
+</body>
+</html>
